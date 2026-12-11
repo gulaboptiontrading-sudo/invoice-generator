@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Professional Invoice Generator</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: 30px auto; }
+        .invoice-card { background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h3 { text-align: center; color: #0d6efd; margin-top: 0; margin-bottom: 5px; font-size: 26px; }
+        .text-muted { text-align: center; color: #6c757d; margin-top: 0; margin-bottom: 25px; }
+        .row { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .col-md-6 { flex: 1 1 calc(50% - 15px); min-width: 220px; }
+        .col-md-4 { flex: 1 1 calc(33.33% - 15px); min-width: 180px; }
+        .col-md-3 { flex: 1 1 22%; min-width: 100px; }
+        .col-md-2 { flex: 1 1 15%; min-width: 80px; }
+        .col-md-1 { flex: 0 0 45px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+        .form-control { width: 100%; padding: 10px 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 14px; background: #fff; }
+        .form-control:focus { outline: none; border-color: #0d6efd; }
+        .btn { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+        .btn-primary { background-color: #0d6efd; color: white; width: 100%; font-size: 16px; padding: 12px; margin-top: 15px; }
+        .btn-primary:hover { background-color: #0b5ed7; }
+        .btn-outline-secondary { background: #fff; border: 1px solid #6c757d; color: #6c757d; margin-bottom: 15px; }
+        .btn-danger { background-color: #dc3545; color: white; width: 100%; padding: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="invoice-card">
+        <h3>Free Invoice Generator</h3>
+        <p class="text-muted">1 Minute mein apna GST/Non-GST PDF bill banayein</p>
+
+        <form action="/generate-invoice" method="POST">
+            <div class="row">
+                <div class="col-md-6">
+                    <label>Aapke Business ka Naam</label>
+                    <input type="text" name="business_name" class="form-control" placeholder="e.g. Coconut India" required>
+                </div>
+                <div class="col-md-6">
+                    <label>GSTIN Number (Optional)</label>
+                    <input type="text" name="gstin" class="form-control" placeholder="e.g. 27ABCDE1234F1Z5">
+                </div>
+                <div class="col-md-4">
+                    <label>Customer ka Naam</label>
+                    <input type="text" name="client_name" class="form-control" placeholder="e.g. Gulab" required>
+                </div>
+                <div class="col-md-4">
+                    <label>Invoice Number</label>
+                    <input type="text" name="invoice_no" class="form-control" value="INV-01" required>
+                </div>
+                <div class="col-md-4">
+                    <label>Date</label>
+                    <input type="date" name="invoice_date" class="form-control" required>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom: 10px;">Items / Services</h4>
+            <div id="items-container">
+                <div class="row item-row">
+                    <div class="col-md-6">
+                        <input type="text" name="item_name[]" class="form-control" placeholder="Item ka naam (e.g. Cake)" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" name="quantity[]" class="form-control" placeholder="Qty" value="1" min="1" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" name="price[]" class="form-control" placeholder="Price (Rs.)" step="0.01" required>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="button" class="btn btn-danger" onclick="removeRow(this)">X</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" style="align-items: center; margin-top: 10px;">
+                <div class="col-md-6">
+                    <button type="button" class="btn btn-outline-secondary" onclick="addRow()">+ Add More Item</button>
+                </div>
+                <div class="col-md-6">
+                    <label>GST Rate (%) Select Karein</label>
+                    <select name="gst_rate" class="form-control">
+                        <option value="0">0% (No GST)</option>
+                        <option value="5">5% GST</option>
+                        <option value="12">12% GST</option>
+                        <option value="18" selected>18% GST</option>
+                        <option value="28">28% GST</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Download PDF Invoice</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function addRow() {
+        const container = document.getElementById('items-container');
+        const row = document.createElement('div');
+        row.className = 'row item-row';
+        row.innerHTML = `
+            <div class="col-md-6"><input type="text" name="item_name[]" class="form-control" placeholder="Item ka naam" required></div>
+            <div class="col-md-2"><input type="number" name="quantity[]" class="form-control" placeholder="Qty" value="1" min="1" required></div>
+            <div class="col-md-3"><input type="number" name="price[]" class="form-control" placeholder="Price (Rs.)" step="0.01" required></div>
+            <div class="col-md-1"><button type="button" class="btn btn-danger" onclick="removeRow(this)">X</button></div>
+        `;
+        container.appendChild(row);
+    }
+
+    function removeRow(btn) {
+        const rows = document.querySelectorAll('.item-row');
+        if (rows.length > 1) {
+            btn.closest('.item-row').remove();
+        }
+    }
+</script>
+
+</body>
+</html>
